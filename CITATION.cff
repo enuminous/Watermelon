@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "Cite this software for the replay and A. Beth Jones / TGS:ATE for the Watermelon Equation and Tri-Sphere architecture. See SOURCES.md for edition-specific attribution."
 type: software
+version: 1.0.0
 title: Watermelon Lab
 authors:
   - name: Monolithic LLC

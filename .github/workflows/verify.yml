@@ -1,0 +1,119 @@
+name: Verify Watermelon Lab
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish v1.0.0 after all checks pass
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  kernel:
+    name: Lean kernel and axiom inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Restore pinned imported mathlib modules
+        run: |
+          python3 scripts/certificates.py --check
+          lake exe cache get Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv Mathlib.Analysis.SpecialFunctions.Log.Deriv Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.Data.Real.Pi.Bounds Mathlib.Tactic.FieldSimp Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Tactic.Ring Mathlib.Tactic.Positivity
+      - name: Build and inspect theorems
+        run: |
+          set -euo pipefail
+          mkdir -p verification
+          lean --version | tee verification/lean-version.txt
+          lake build 2>&1 | tee verification/kernel-build.log
+          lake env lean Audit.lean 2>&1 | tee verification/axioms.log
+          python3 scripts/audit_sources.py verification/axioms.log | tee verification/inventory.txt
+          lake env lean --run scripts/Export.lean > verification/certified-grid.csv
+          python3 scripts/check_labels.py verification/certified-grid.csv | tee verification/grid-comparison.txt
+          git rev-parse HEAD > verification/commit.txt
+          cp lean-toolchain lake-manifest.json verification/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: watermelon-kernel
+          path: verification
+          if-no-files-found: error
+  replay:
+    name: Numerical replay and upstream ODE comparison
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Recompute upstream and compare all 54 thresholds
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p verification/upstream
+          cd verification/upstream
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/enuminous/trisphere/aa816ea3ccbf173dbc7c63c8b2dc556273e21a06/experiments/TRISPHERE-SD-001/drv_exc_reference.py -o drv_exc_reference.py
+          echo 'b59b145aa8db7a7d89ef4570882209c30e1333eee8e1c0563eeec85cd04c96ba  drv_exc_reference.py' | sha256sum -c -
+          python drv_exc_reference.py > replay.log
+          cd ../..
+          python lab.py --compare verification/upstream/results.json | tee verification/comparison.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: watermelon-replay
+          path: verification
+  browser:
+    name: Offline browser and mobile layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.55.0
+      - run: CHROME_BIN="$(command -v google-chrome)" python scripts/browser_check.py
+  publish:
+    name: Publish verified v1.0.0
+    needs: [kernel, replay, browser]
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release Watermelon Lab v1.0.0')) || (github.event_name == 'workflow_dispatch' && inputs.release))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: verification
+      - name: Publish exact tested commit with replayable evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.0" --jq '.sha')" = "$GITHUB_SHA"
+            test "$(gh release view v1.0.0 --json isDraft --jq .isDraft)" = false
+            exit 0
+          fi
+          if git ls-remote --exit-code origin refs/tags/v1.0.0 >/dev/null; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.0" --jq '.sha')" = "$GITHUB_SHA"
+          fi
+          mkdir -p dist
+          cp index.html dist/
+          cp results/reference.json results/sensitivity.csv dist/
+          tar -czf dist/verification.tar.gz verification
+          git archive --format=tar.gz --prefix=Watermelon-1.0.0/ -o dist/Watermelon-1.0.0.tar.gz "$GITHUB_SHA"
+          (cd dist && sha256sum Watermelon-1.0.0.tar.gz index.html reference.json sensitivity.csv verification.tar.gz > SHA256SUMS)
+          gh release create v1.0.0 dist/* --target "$GITHUB_SHA" --title 'Watermelon Lab v1.0.0' --notes-file RELEASE.md
