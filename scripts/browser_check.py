@@ -7,8 +7,8 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=os.getenv('CHROME_BIN') or 'google-chrome',
-        args=['--no-sandbox','--single-process','--no-zygote'])
+    browser = playwright.chromium.launch(executable_path=os.getenv('CHROME_BIN'),
+        args=['--disable-gpu'])
     page = browser.new_page(offline=True, viewport={'width':1180,'height':900})
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))

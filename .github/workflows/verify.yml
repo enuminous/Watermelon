@@ -84,7 +84,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install playwright==1.55.0
-      - run: CHROME_BIN="$(command -v google-chrome)" python scripts/browser_check.py
+      - run: python -m playwright install --with-deps --only-shell chromium
+      - run: python scripts/browser_check.py
   publish:
     name: Publish verified v1.0.0
     needs: [kernel, replay, browser]
