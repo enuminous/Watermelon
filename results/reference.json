@@ -1,0 +1,66 @@
+{
+  "gamma": 0.08,
+  "omega": 0.2,
+  "width": 1.0,
+  "graze": 3.0588433851,
+  "critical": 3.0808066847,
+  "floor_above_threshold": false,
+  "orbits": [
+    {
+      "kick": 3.0,
+      "regime": "interior",
+      "period": 16.031872877,
+      "peak": 10.8936819574,
+      "launch_energy": 4.1512680891,
+      "multiplier": 0.2773292556
+    },
+    {
+      "kick": 3.07,
+      "regime": "no regular periodic orbit",
+      "period": null,
+      "peak": null
+    },
+    {
+      "kick": 3.08,
+      "regime": "no regular periodic orbit",
+      "period": null,
+      "peak": null
+    },
+    {
+      "kick": 3.081,
+      "regime": "shell return",
+      "period": 83.4510702535,
+      "peak": 12.0,
+      "launch_energy": 4.2548497151,
+      "multiplier": 0.0012607032
+    },
+    {
+      "kick": 5.0,
+      "regime": "shell return",
+      "period": 9.6386112576,
+      "peak": 12.0,
+      "launch_energy": 7.2680508083,
+      "multiplier": 0.4625091675
+    }
+  ],
+  "threshold_minus_floor": 0.0808066847,
+  "floor_sufficient_cases": 13,
+  "grid_cases": 27,
+  "area_examples": [
+    {
+      "planck_areas": 96,
+      "entropy_over_kB": 24.0,
+      "J_appendix": 2.0
+    },
+    {
+      "planck_areas": 144,
+      "entropy_over_kB": 36.0,
+      "J_appendix": 3.0
+    },
+    {
+      "planck_areas": 192,
+      "entropy_over_kB": 48.0,
+      "J_appendix": 4.0
+    }
+  ]
+}
