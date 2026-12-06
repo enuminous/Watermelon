@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Cite this software for the replay and A. Beth Jones / TGS:ATE for the Watermelon Equation and Tri-Sphere architecture. See SOURCES.md for edition-specific attribution."
+type: software
+title: Watermelon Lab
+authors:
+  - name: Monolithic LLC
+date-released: 2026-12-06
+repository-code: https://github.com/enuminous/Watermelon
+references:
+  - type: article
+    authors:
+      - family-names: Jones
+        given-names: A. Beth
+    title: "The Watermelon Equation: A Leaked Protocol for Escaping the Simulation"
+    date-published: 2026-02-08
+    url: https://medium.com/@abethjones/the-watermelon-equation-a-leaked-protocol-for-escaping-the-simulation-52eece427313
+  - type: generic
+    authors:
+      - family-names: Jones
+        given-names: A. Beth
+    title: "The Watermelon Equation V2.0: The Answer Key"
+    url: https://www.tgsate.com/cosmic-sandbox-master-summary/cst-master-documents/the-watermelon-equation-v2-0
+  - type: generic
+    authors:
+      - family-names: Jones
+        given-names: A. Beth
+    title: "The Watermelon Equation and J = 3 — As Beth Jones Holds It Now"
+    date-published: 2026-12-03
+    url: https://drive.google.com/file/d/1HeG9Nkeo2At-jwm6yXFkP1YnFzPpVDpa/view
+  - type: generic
+    authors:
+      - family-names: Jones
+        given-names: A. Beth
+    title: The Universal 13-Layer Tri-Sphere Blueprint
+    url: https://drive.google.com/file/d/1I5enZeXyvjFy0pVPHwT70JTCAn0XXgt0/view
