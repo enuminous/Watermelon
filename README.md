@@ -4,6 +4,8 @@ A reproducible lab for **A. Beth Jones’s Watermelon Equation and ORION / Tri-S
 
 **[Download the interactive lab](https://github.com/enuminous/Watermelon/raw/refs/heads/main/index.html)** and open the HTML file in a browser. It runs offline. [Beth’s December 3 account](https://drive.google.com/file/d/1HeG9Nkeo2At-jwm6yXFkP1YnFzPpVDpa/view) · [Full bibliography and provenance](SOURCES.md) · [GitHub citation file](CITATION.cff)
 
+The [Woo Council verdict](WOO-COUNCIL-VERDICT.md) traces what A. Beth Jones proposed, what Lean proved, and which physical claims the Grok, Gemini, and DeepSeek exchange added without measurements.
+
 ## Lean verification and release
 
 The Lean package proves the round-trip criterion over the reals. For the reference settings, its certified interval is **3.08080668 < Jcrit < 3.08080669**. The rounded input 3.08 is below the boundary and 3.081 is above. The kernel also checks the grazing interval, the baseline turning radius, and the 13-of-27 result. The 135 displayed classifications are compared to the certified model in Actions. The sampled curves, periods printed by the browser, and finite-precision ODE integrations are computational replay outputs.
